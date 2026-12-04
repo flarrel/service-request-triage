@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Request Triage</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap masthead">
+      <h1>Service Request Triage</h1>
+      <form id="login">
+        <label for="token">Local access token</label>
+        <input id="token" type="password" autocomplete="off" required>
+        <button>Connect</button>
+      </form>
+      <div id="session" hidden><span id="role"></span> <button id="disconnect" type="button">Disconnect</button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status">Connect to open the service desk.</p>
+    <div id="desk" hidden>
+      <div class="columns">
+        <section>
+          <h2>New request</h2>
+          <form id="intake">
+            <label for="description">Description</label>
+            <textarea id="description" name="text" rows="4" minlength="5" maxlength="1200"
+              placeholder="Office WiFi drops repeatedly at the east site." required></textarea>
+            <div class="fields">
+              <label>Channel<select name="channel"><option>portal</option><option>email</option><option>phone</option></select></label>
+              <label>Site<select name="site"><option>central</option><option>east</option><option>remote</option></select></label>
+            </div>
+            <button>Submit request</button>
+          </form>
+        </section>
+        <section>
+          <h2>Queue activity</h2>
+          <ul id="summary" class="records"></ul>
+        </section>
+      </div>
+      <section>
+        <h2>Requests</h2>
+        <div id="tickets"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

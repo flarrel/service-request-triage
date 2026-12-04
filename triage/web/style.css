@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --ink: #182532;
+  --muted: #4b5c6a;
+  --line: #cfd9df;
+  --teal: #135b51;
+  background: #f1f5f4;
+  color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.wrap { max-width: 70rem; margin: auto; padding: 0 1.5rem; }
+header { background: #122e34; color: white; }
+.masthead { min-height: 6.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1rem; }
+h1 { font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: -.04em; margin: 0; }
+h2 { font-size: 1.25rem; margin: 0 0 .9rem; }
+h3, h4, p { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+#login, .actions { display: flex; gap: .65rem; align-items: end; flex-wrap: wrap; }
+#login { align-items: center; }
+#status { min-height: 1.55rem; margin: 1.25rem 0; color: var(--muted); }
+.columns { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; }
+section { background: white; border: 1px solid var(--line); border-radius: .6rem; margin-bottom: 1rem; padding: 1.25rem; }
+article { border-top: 1px solid var(--line); padding: 1rem 0; }
+article:last-child { padding-bottom: 0; }
+.fields { display: flex; flex-wrap: wrap; gap: .8rem; margin: .6rem 0 .9rem; }
+label { display: block; font-size: .875rem; font-weight: 650; }
+input, textarea, select, button { font: inherit; min-height: 2.5rem; border-radius: .4rem; padding: .45rem .65rem; }
+input, textarea, select { background: white; color: var(--ink); border: 1px solid #84949e; }
+textarea { resize: vertical; width: 100%; }
+label select { display: block; }
+button { background: var(--teal); color: white; border: 1px solid transparent; cursor: pointer; font-weight: 600; }
+button.secondary { background: white; color: var(--teal); border-color: var(--teal); }
+button:disabled { opacity: .65; cursor: wait; }
+:focus-visible { outline: 3px solid #a56d04; outline-offset: 2px; }
+.muted, .records { color: var(--muted); }
+.records { margin: 0 0 .65rem; padding-left: 1.15rem; }
+.chip { color: #124c44; background: #def2ee; padding: .15rem .45rem; border-radius: .35rem; font-size: .78rem; vertical-align: middle; }
+@media (max-width: 43rem) { .columns { grid-template-columns: 1fr; gap: 0; } }
