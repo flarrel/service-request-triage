@@ -2,11 +2,11 @@
 
 ## Method
 
-The prototype addresses two operator tasks: choosing an initial queue and finding a suitable runbook response. Queue assignment remains a human decision. The evaluation uses fictional service desk data and a solo walkthrough of the operator and reviewer roles.
+The evaluation covers queue suggestions, runbook-backed replies, and approval. Benchmarks use synthetic tickets and fictional runbooks. Integration checks exercise the permissions and actions of both operator and reviewer roles.
 
 The dataset generator produced 600 tickets across access, device, software, and network queues. Each ticket belongs to one of 24 scenario families. Splits hold out entire families, with 400 training, 100 validation, and 100 test tickets. The quality check verified nonempty text, supported queues and sites, normalized duplicates, and family separation. The model uses unigram and bigram TF-IDF alongside channel and site features.
 
-Candidates were a multinomial Naive Bayes classifier and logistic regression at two regularization settings. All tied on validation macro-F1, so the first candidate, Naive Bayes, was selected. The test compares it with majority and keyword baselines. A separate 12-request challenge set uses different phrasing and exercises the deployed confidence threshold.
+The comparison covered multinomial Naive Bayes and logistic regression at two regularization settings. All three configurations tied on validation macro-F1. The evaluation selected Naive Bayes, the first configuration in the comparison. The test compares it with majority and keyword baselines. A separate 12-request challenge set uses different phrasing and exercises the deployed confidence threshold.
 
 For runbook lookup, eight answerable questions have a predefined expected source. Four unrelated requests exercise abstention. The benchmark runs ranked search as a baseline. It also records the local model’s choice of search or manual review and checks the citations in its draft. The citation check validates the exact source, version, and text against the retrieved runbook. Timing measures the drafting call after the local services have started.
 
@@ -19,6 +19,6 @@ For runbook lookup, eight answerable questions have a predefined expected source
 
 ## Limitations
 
-These are small, synthetic evaluations. Ticket templates share vocabulary even when families are held out. The runbook check verifies source attribution and abstention on selected examples. The small model can search unnecessarily or defer an IT request when its description includes unrelated context. It leaves semantic completeness and performance on real or ambiguous tickets open. The measured times cover one local CPU run with a warm model.
+These are small, synthetic evaluations. Ticket templates share vocabulary even when families are held out. The runbook check verifies source attribution and abstention on selected examples. The small model can search unnecessarily or defer an IT request when its description includes unrelated context. Semantic completeness and performance on real or ambiguous tickets remain unmeasured. The measured times cover one local CPU run with a warm model.
 
 A broader evaluation would use separately authored paraphrases, closely related requests with missing evidence, and measurements of operator decisions over time.
