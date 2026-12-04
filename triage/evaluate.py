@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 
 from .routing import keyword_route, suggest, train
 from .store import Store
-from .workflow import draft
+from .workflow import REVIEW, SEARCH, draft
 
 QUESTIONS = (
     ("Which steps apply to a locked account and forgotten password?", "access-reset"),
@@ -59,7 +59,7 @@ def benchmark(store, endpoint):
             raise AssertionError("A citation does not match retrieved evidence")
         results.append({"question": question, "expected": expected,
                         "retrieved": [item["slug"] for item in found], "search_first": found[0]["slug"] if found else None,
-                        "cited": sorted(supported), "abstained": answer["abstained"],
+                        "cited": sorted(supported), "abstained": answer["abstained"], "action": answer["action"],
                         "seconds": round(perf_counter() - start, 3)})
     answerable = [row for row in results if row["expected"]]
     unsupported = [row for row in results if not row["expected"]]
@@ -70,6 +70,8 @@ def benchmark(store, endpoint):
         "draft_only_expected_source": sum(row["cited"] == [row["expected"]] for row in answerable),
         "unsupported": len(unsupported),
         "unsupported_abstained": sum(row["abstained"] for row in unsupported),
+        "answerable_search_selected": sum(row["action"] == SEARCH for row in answerable),
+        "unsupported_review_selected": sum(row["action"] == REVIEW for row in unsupported),
         "median_answerable_seconds": median(row["seconds"] for row in answerable),
         "cases": results,
     }
@@ -97,16 +99,14 @@ def smoke(endpoint, operator, reviewer, store):
     assert b"requestCard" in request("/static/app.js")
     request("/api/tickets", 401, token="")
     assert request("/api/session", token=reviewer)["role"] == "reviewer"
-    ticket = request("/api/tickets", 201, body={
-        "text": "Office wifi drops connection repeatedly. Contact synthetic@example.test. Token: synthetic-key",
-    })
-    assert "synthetic@example.test" not in ticket["text"] and "synthetic-key" not in ticket["text"]
+    ticket = request("/api/tickets", 201, body={"text": "Office wifi drops connection repeatedly."})
     assert request("/api/summary")[0]["tickets"] == 1
     base = f"/api/tickets/{ticket['id']}"
     choice = {"decision": "approved", "queue": "network"}
     request(base + "/decision", 409, token=reviewer, body=choice)
     proposed = request(base + "/draft", body={})
     assert proposed["state"] == "review" and proposed["queue"] is None
+    assert proposed["draft"]["action"] == SEARCH
     assert any(citation["source"] == "network-wifi" for citation in proposed["draft"]["citations"])
     request(base + "/decision", 403, body=choice)
     approved = request(base + "/decision", token=reviewer, body=choice)
@@ -122,5 +122,11 @@ def smoke(endpoint, operator, reviewer, store):
     unsupported = request("/api/tickets", 201, body={"text": "Can you book me a conference room?"})
     base = f"/api/tickets/{unsupported['id']}"
     manual = request(base + "/draft", body={})
+    assert manual["draft"]["action"] == REVIEW
     assert manual["draft"]["abstained"] and manual["draft"]["citations"] == []
     assert request(base + "/decision", token=reviewer, body={"decision": "rejected"})["state"] == "rejected"
+
+    redacted = request("/api/tickets", 201, body={
+        "text": "Office wifi drops connection. Contact synthetic@example.test. Token: synthetic-key",
+    })
+    assert "synthetic@example.test" not in redacted["text"] and "synthetic-key" not in redacted["text"]

@@ -54,6 +54,10 @@ function requestCard(ticket) {
   if (ticket.queue) card.append(element("p", "Assigned queue · " + ticket.queue));
   if (ticket.draft) {
     card.append(element("h4", "Response draft"), element("p", ticket.draft.text));
+    if (ticket.draft.action) {
+      const action = ticket.draft.action === "search_runbooks" ? "Runbook search" : "Manual review";
+      card.append(element("p", "Assistant action · " + action, "muted"));
+    }
     if (ticket.draft.citations.length) {
       const sources = element("ul", "", "records");
       for (const source of ticket.draft.citations) {

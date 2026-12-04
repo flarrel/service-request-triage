@@ -8,17 +8,17 @@ The dataset generator produced 600 tickets across access, device, software, and 
 
 Candidates were a multinomial Naive Bayes classifier and logistic regression at two regularization settings. All tied on validation macro-F1, so the first candidate, Naive Bayes, was selected. The test compares it with majority and keyword baselines. A separate 12-request challenge set uses different phrasing and exercises the deployed confidence threshold.
 
-For runbook lookup, eight answerable questions have a predefined expected source. Four unrelated requests exercise abstention. Compare ranked search with the citations chosen by the local model. The citation check validates the exact source, version, and text against the retrieved runbook. Timing measures the drafting call after the local services have started.
+For runbook lookup, eight answerable questions have a predefined expected source. Four unrelated requests exercise abstention. The benchmark runs ranked search as a baseline. It also records the local model’s choice of search or manual review and checks the citations in its draft. The citation check validates the exact source, version, and text against the retrieved runbook. Timing measures the drafting call after the local services have started.
 
 ## Observed results
 
 - **Routing on templated test data.** Macro-F1 was 1.00 for the trained classifier, 1.00 for keyword routing, and 0.10 for the majority baseline. Those scores use raw model predictions. At the application threshold, 47 of the 100 test tickets went to manual review.
 - **Routing on the phrasing challenge.** The application correctly suggested 6 queues, deferred 5, and misrouted 1. Keyword routing picked 8 correct queues without deferral. “Everyone at our site lost access to the internet” went to access because the overlapping language outweighed the connectivity signal. This illustrates why the service keeps assignments under reviewer control.
-- **Runbook lookup and drafts.** The expected source appeared first and in the top three for all 8 answerable questions. All 8 drafts cited only their expected source, and all 4 unrelated requests abstained. The median warm draft time was approximately 0.17 seconds on the verification machine.
+- **Runbook lookup and drafts.** The expected source appeared first and in the top three for all 8 answerable questions. The model chose search on all 8 answerable questions, and all 8 drafts cited only their expected source. For the 4 unrelated requests, it chose manual review twice and searched twice. Neither extra search found usable evidence, so all 4 requests abstained. The median warm draft time was approximately 0.25 seconds on the verification machine.
 - **Integration.** A live HTTP run verified token enforcement, contact and credential redaction, approval permissions, duplicate-decision protection, persisted ticket state, and the matching queue count.
 
 ## Limitations
 
-These are small, synthetic evaluations. Ticket templates share vocabulary even when families are held out. The runbook check verifies source attribution and abstention on selected examples. It leaves semantic completeness and performance on real or ambiguous tickets open. The measured times cover one local CPU run with a warm model.
+These are small, synthetic evaluations. Ticket templates share vocabulary even when families are held out. The runbook check verifies source attribution and abstention on selected examples. The small model can search unnecessarily or defer an IT request when its description includes unrelated context. It leaves semantic completeness and performance on real or ambiguous tickets open. The measured times cover one local CPU run with a warm model.
 
 A broader evaluation would use separately authored paraphrases, closely related requests with missing evidence, and measurements of operator decisions over time.

@@ -33,7 +33,7 @@ Run verification while the demo is stopped. It launches the app and model over l
 ## How it works
 
 - **Intake and routing.** FastAPI validates the request. A redactor removes email addresses, phone-like numbers, and common credential fields before storing or processing the description. A trained classifier suggests a queue using text and request metadata. Low-confidence suggestions go to manual triage.
-- **Drafting.** SQLite full-text search retrieves up to three versioned runbooks. The local language model selects up to two passages. The service constructs a draft from the selected source text and attaches its provenance, or abstains when no validated selection is available.
+- **Drafting.** The local language model chooses between a read-only runbook search and manual review. If it chooses search, SQLite retrieves up to three versioned runbooks and the model selects up to two passages. The service constructs a draft from the selected source text and attaches its provenance, or abstains when no validated selection is available.
 - **Review.** A SQLite transaction applies the reviewer’s decision and records only the ticket ID, action, role, and timestamp in the event record. The model and operator cannot assign the final queue.
 
 The tickets and runbooks are fictional. The loopback service uses two shared role tokens and a small redaction rule set for a local demo. Real service desk use would require identity integration, stronger redaction and retention controls, and evaluation against representative tickets and governed runbooks.
